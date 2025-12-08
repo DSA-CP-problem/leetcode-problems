@@ -1,0 +1,78 @@
+🚀 LeetCode 698 — Partition to K Equal Sum Subsets
+
+🔗 Problem Link: https://leetcode.com/problems/partition-to-k-equal-sum-subsets/
+
+📌 Problem Summary:
+
+Given an integer array nums and an integer k, return true if it is possible to divide the array into k non-empty subsets such that the sum of each subset is equal.
+
+Constraints:
+
+1 ≤ nums.length ≤ 16
+
+1 ≤ k ≤ nums.length
+
+Each nums[i] between [1, 10^4]
+
+Frequency range of elements: [1,4]
+
+💡 Approach
+
+Total sum must be divisible by k
+
+Use bitmask DP with recursion + memoization
+
+Each DP state represented only by mask (which elements are already used)
+
+Try to form subsets sequentially until all k subsets formed
+
+✅ C++ Solution (Optimized DP + Backtracking)
+// 🔗 LeetCode: 698. Partition to K Equal Sum Subsets
+// 🧠 Approach: Bitmask DP with Backtracking
+
+const int N = 16;
+int dp[(1 << N) + 1];
+
+class Solution {
+public:
+    bool f(int mask, int target, int k, int curr_sum, vector<int>& nums) {
+        if (k == 0) return true;
+        if (dp[mask] != -1) return dp[mask];
+        
+        bool ans = false;
+        for (int i = 0; i < nums.size(); i++) {
+            if (mask & (1 << i)) continue;
+            if (nums[i] + curr_sum > target) break;
+            
+            int newMask = mask | (1 << i);
+            if (nums[i] + curr_sum == target)
+                ans |= f(newMask, target, k - 1, 0, nums);
+            else
+                ans |= f(newMask, target, k, curr_sum + nums[i], nums);
+
+            if (ans) break;
+        }
+        return dp[mask] = ans;
+    }
+
+    bool canPartitionKSubsets(vector<int>& nums, int k) {
+        memset(dp, -1, sizeof(dp));
+        int sum = accumulate(nums.begin(), nums.end(), 0);
+        if (sum % k != 0) return false;
+        int target = sum / k;
+
+        sort(nums.begin(), nums.end(), greater<int>()); // optimization
+
+        return f(0, target, k, 0, nums);
+    }
+};
+
+📝 Notes for Revision
+
+DP dimension depends on independent state only
+
+Here, mask uniquely determines subset progress ⇒ 1D dp
+
+Sorting in descending helps strong pruning
+
+Max states = 2^16 ≈ 65k ⇒ Efficient
