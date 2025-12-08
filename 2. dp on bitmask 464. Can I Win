@@ -1,0 +1,70 @@
+🎮 LeetCode 464 — Can I Win
+
+🔗 Problem Link: https://leetcode.com/problems/can-i-win/
+
+Problem Summary (short):
+Two players alternately choose a unique integer from 1 to maxChoosableInteger.
+The chosen numbers are added to a running total.
+Whoever first makes the total reach or exceed desiredTotal wins.
+Return true if the first player can force a win assuming both play optimally.
+
+💡 Approach (for quick revision)
+
+Use bitmask DP to represent which numbers are already used.
+
+State: mask (bit i = number i+1 already taken).
+
+f(mask, remaining) = can current player win if remaining total is still needed?
+
+Try every unused number i+1.
+
+If choosing i+1 makes the opponent lose (!f(newMask, remaining-(i+1))), then current state is winning.
+
+Memoize on mask using a 1D dp array.
+
+Pruning:
+
+If desiredTotal <= maxChoosableInteger → first player can pick it directly.
+
+If sum 1 + 2 + ... + maxChoosableInteger < desiredTotal → impossible to ever reach, return false.
+
+✅ C++ Solution
+// 🔗 LeetCode 464: Can I Win
+// 🧠 Approach: Bitmask DP + recursion
+
+class Solution {
+public:
+    bool solve(int mask, vector<int>& dp, int mx, int remaining) {
+        if (remaining <= 0) return false;          // previous player already reached target
+        if (dp[mask] != -1) return dp[mask];
+
+        for (int i = 0; i < mx; i++) {
+            if (!(mask & (1 << i))) {              // number (i+1) not used yet
+                int newMask = mask | (1 << i);
+                // if opponent loses after we pick (i+1), we win
+                if (!solve(newMask, dp, mx, remaining - (i + 1)))
+                    return dp[mask] = true;
+            }
+        }
+        return dp[mask] = false;
+    }
+
+    bool canIWin(int mx, int desiredTotal) {
+        // quick pruning
+        if (desiredTotal <= 0) return true;
+        if (mx >= desiredTotal) return true;
+        long long sum = 1LL * mx * (mx + 1) / 2;
+        if (sum < desiredTotal) return false;
+
+        vector<int> dp((1 << mx) + 1, -1);
+        return solve(0, dp, mx, desiredTotal);
+    }
+};
+
+📝 Notes for yourself
+
+State = mask only (remaining sum is implied by path), but here we pass remaining just for clarity.
+
+Max mx = 20 ⇒ at most 2^20 states (~1M), works with memoization.
+
+Classic example of game theory with DP on subsets.
