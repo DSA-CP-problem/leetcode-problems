@@ -1,0 +1,151 @@
+https://leetcode.com/problems/stickers-to-spell-word/description/
+
+691. Stickers to Spell Word
+Solved
+Hard
+Topics
+premium lock icon
+Companies
+Hint
+We are given n different types of stickers. Each sticker has a lowercase English word on it.
+
+You would like to spell out the given string target by cutting individual letters from your collection of stickers and rearranging them. You can use each sticker more than once if you want, and you have infinite quantities of each sticker.
+
+Return the minimum number of stickers that you need to spell out target. If the task is impossible, return -1.
+
+Note: In all test cases, all words were chosen randomly from the 1000 most common US English words, and target was chosen as a concatenation of two random words.
+
+ 
+
+Example 1:
+
+Input: stickers = ["with","example","science"], target = "thehat"
+Output: 3
+Explanation:
+We can use 2 "with" stickers, and 1 "example" sticker.
+After cutting and rearrange the letters of those stickers, we can form the target "thehat".
+Also, this is the minimum number of stickers necessary to form the target string.
+Example 2:
+
+Input: stickers = ["notice","possible"], target = "basicbasic"
+Output: -1
+Explanation:
+We cannot form the target "basicbasic" from cutting letters from the given stickers.
+ 
+
+Constraints:
+
+n == stickers.length
+1 <= n <= 50
+1 <= stickers[i].length <= 10
+1 <= target.length <= 15
+stickers[i] and target consist of lowercase English letters.
+
+
+
+
+# recursive
+class Solution{
+private:
+    int n,sz;
+    int f(int mask,int i,vector<string>&stickers,string &target,vector<vector<int>>&dp,vector<vector<int>>&mpp){
+        int initcnt=__builtin_popcount(mask);
+        if(initcnt==sz){
+            return 0;
+        }
+        if(i<0){
+            return 1e9;
+        }
+        if(dp[mask][i]!=-1){
+            return dp[mask][i];
+        }
+        //nottake
+        int newmask=mask;
+        int nottake=f(mask,i-1,stickers,target,dp,mpp);
+        auto mp=mpp[i];
+        //take
+        for(int j=0;j<sz;j++){
+            if(!(mask&(1<<j))){
+                if(mp[target[j]-'a']){
+                    mp[target[j]-'a']--;
+                    mask^=(1<<j);   
+            }
+        }
+        }
+        int fincnt=__builtin_popcount(mask);
+        int take=1e9;
+        if(initcnt!=fincnt){
+        take=1+f(mask,i,stickers,target,dp,mpp);
+        }
+    return dp[newmask][i]=min(take,nottake);
+    }
+public:
+    int minStickers(vector<string>& stickers, string &target){
+        this->n=stickers.size();
+        this->sz=target.size();
+        vector<vector<int>>dp((1<<sz)+1,vector<int>(n+1,-1));
+        vector<vector<int>>mpp(n,vector<int>(26,0));
+        for(int i=0;i<n;i++){
+            for(auto &it:stickers[i]){
+                mpp[i][it-'a']++;
+            }
+        }
+        int ans=f(0,n-1,stickers,target,dp,mpp);
+        if(ans>1e8){
+            return -1;
+        }
+        return ans;
+    }
+};
+
+
+# iterative
+class Solution{
+private:
+    int n,sz;
+public:
+    int minStickers(vector<string>& stickers, string &target){
+        this->n=stickers.size();
+        this->sz=target.size();
+        vector<vector<int>>dp((1<<sz)+1,vector<int>(n+1,1e9));
+        vector<vector<int>>mpp(n,vector<int>(26,0));
+        for(int i=0;i<n;i++){
+            for(auto &it:stickers[i]){
+                mpp[i][it-'a']++;
+            }
+        }
+        for(int i=0;i<n;i++){
+            dp[(1<<sz)-1][i]=0;
+        }
+        for(int mask=(1<<sz)-2;mask>=0;mask--){
+        int initcnt=__builtin_popcount(mask);
+        for(int i=0;i<n;i++){
+        //nottake
+        int newmask=mask;
+        int nottake=1e9;
+        if(i>0){nottake=dp[mask][i-1];}
+        auto mp=mpp[i];
+        //take
+        for(int j=0;j<sz;j++){
+            if(!(newmask&(1<<j))){
+                if(mp[target[j]-'a']){
+                    mp[target[j]-'a']--;
+                    newmask^=(1<<j);   
+            }
+        }
+        }
+        int fincnt=__builtin_popcount(newmask);
+        int take=1e9;
+        if(initcnt!=fincnt){
+        take=1+dp[newmask][i];
+        }
+        dp[mask][i]=min(take,nottake);
+            }
+        }
+        int ans=dp[0][n-1];
+        if(ans>1e8){
+            return -1;
+        }
+        return ans;
+    }
+}; 
